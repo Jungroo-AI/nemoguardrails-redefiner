@@ -1,0 +1,52 @@
+# ReDefiNER PII rails (Colang 1.0), added by nemoguardrails-redefiner. Enable them in config.yml, e.g.
+#   rails:
+#     input:
+#       flows:
+#         - redefiner local mask pii on input
+
+define subflow redefiner local detect pii on input
+  """Block when the input text has PII, using ReDefiNER."""
+  $response = execute redefiner_local_detect_pii(source="input", text=$user_message)
+
+  if $response.is_blocked
+    bot refuse to respond
+    stop
+
+define subflow redefiner local detect pii on output
+  """Block when the output text has PII, using ReDefiNER."""
+  $response = execute redefiner_local_detect_pii(source="output", text=$bot_message)
+
+  if $response.is_blocked
+    bot refuse to respond
+    stop
+
+define subflow redefiner local detect pii on retrieval
+  """Block when the retrieval text has PII, using ReDefiNER."""
+  $response = execute redefiner_local_detect_pii(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_blocked
+    $block_message = $config.bot_messages["refuse to respond"][0]
+    $skip_output_rails = True
+    create event BotMessage(text=$block_message)
+    stop
+
+define subflow redefiner local mask pii on input
+  """Mask PII in the input text with [TYPE] placeholders, using ReDefiNER."""
+  $response = execute redefiner_local_mask_pii(source="input", text=$user_message)
+
+  if $response.is_transform
+    $user_message = $response.transform_text["user_message"]
+
+define subflow redefiner local mask pii on output
+  """Mask PII in the output text with [TYPE] placeholders, using ReDefiNER."""
+  $response = execute redefiner_local_mask_pii(source="output", text=$bot_message)
+
+  if $response.is_transform
+    $bot_message = $response.transform_text["bot_message"]
+
+define subflow redefiner local mask pii on retrieval
+  """Mask PII in the retrieval text with [TYPE] placeholders, using ReDefiNER."""
+  $response = execute redefiner_local_mask_pii(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_transform
+    $relevant_chunks = $response.transform_text["relevant_chunks"]

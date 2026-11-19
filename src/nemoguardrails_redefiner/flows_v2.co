@@ -1,0 +1,54 @@
+# ReDefiNER PII rails (Colang 2.x), added by nemoguardrails-redefiner. Call them from your input/output rails, e.g.
+#   flow input rails $input_text
+#     redefiner local mask pii on input
+
+flow redefiner local detect pii on input
+  """Block when the input text has PII, using ReDefiNER."""
+  global $user_message
+  $response = await RedefinerLocalDetectPiiAction(source="input", text=$user_message)
+
+  if $response.is_blocked
+    bot refuse to respond
+    abort
+
+flow redefiner local detect pii on output
+  """Block when the output text has PII, using ReDefiNER."""
+  global $bot_message
+  $response = await RedefinerLocalDetectPiiAction(source="output", text=$bot_message)
+
+  if $response.is_blocked
+    bot refuse to respond
+    abort
+
+flow redefiner local detect pii on retrieval
+  """Block when the retrieval text has PII, using ReDefiNER."""
+  global $relevant_chunks
+  $response = await RedefinerLocalDetectPiiAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_blocked
+    bot refuse to respond
+    abort
+
+flow redefiner local mask pii on input
+  """Mask PII in the input text with [TYPE] placeholders, using ReDefiNER."""
+  global $user_message
+  $response = await RedefinerLocalMaskPiiAction(source="input", text=$user_message)
+
+  if $response.is_transform
+    $user_message = $response.transform_text["user_message"]
+
+flow redefiner local mask pii on output
+  """Mask PII in the output text with [TYPE] placeholders, using ReDefiNER."""
+  global $bot_message
+  $response = await RedefinerLocalMaskPiiAction(source="output", text=$bot_message)
+
+  if $response.is_transform
+    $bot_message = $response.transform_text["bot_message"]
+
+flow redefiner local mask pii on retrieval
+  """Mask PII in the retrieval text with [TYPE] placeholders, using ReDefiNER."""
+  global $relevant_chunks
+  $response = await RedefinerLocalMaskPiiAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_transform
+    $relevant_chunks = $response.transform_text["relevant_chunks"]
