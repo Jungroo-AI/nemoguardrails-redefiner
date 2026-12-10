@@ -152,6 +152,23 @@ custom_data:
   rely on it alone.
 - Overlapping spans are merged into one placeholder that uses the first span's type.
 
+## Citation
+
+How ReDefiNER works and how it was tested is described in the technical report,
+[arXiv:2612.14592](https://arxiv.org/abs/2612.14592).
+
+```bibtex
+@misc{redefiner2026,
+  title         = {ReDefiNER: Rule-Defined Named Entity Recognition},
+  author        = {Cibe Hariharan Kumaresan and {Sethuraman T A}},
+  year          = {2026},
+  eprint        = {2612.14592},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.14592}
+}
+```
+
 ## License
 
 Apache 2.0. ReDefiNER's weights are Apache 2.0 too.
